@@ -1,0 +1,11 @@
+---
+ansible_user: opsadmin
+site_name: ha-lab.example
+admin_cidr: 192.0.2.0/24
+app_port: 8080
+release_version: "1.0"
+
+haproxy_http_port: 80
+haproxy_https_port: 443
+haproxy_certificate: /etc/haproxy/certs/site.pem
+haproxy_socket: /run/haproxy/admin.sock

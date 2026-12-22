@@ -1,0 +1,49 @@
+---
+# Usage: ansible-playbook rolling-deploy.yml -e release_version=2.0
+- name: Upgrade application nodes one at a time
+  hosts: app
+  become: true
+  serial: 1
+  max_fail_percentage: 0
+  tasks:
+    - name: Drain, upgrade and return this node
+      vars:
+        lb: "{{ groups['loadbalancer'][0] }}"
+      block:
+        - name: Drain the node and wait for open sessions to finish
+          community.general.haproxy:
+            state: drain
+            host: "{{ inventory_hostname }}"
+            backend: app
+            socket: "{{ haproxy_socket }}"
+            wait: true
+            wait_interval: 1
+            wait_retries: 30
+          delegate_to: "{{ lb }}"
+
+        - name: Apply the application configuration
+          ansible.builtin.import_tasks: tasks/app.yml
+
+        - name: Confirm that the node serves the new release
+          ansible.builtin.uri:
+            url: "http://{{ ansible_host }}:{{ app_port }}/"
+            return_content: true
+          delegate_to: "{{ lb }}"
+          become: false
+          register: page
+          failed_when: ("Release " ~ release_version) not in page.content
+
+        - name: Return the node to service and wait until it is UP
+          community.general.haproxy:
+            state: enabled
+            host: "{{ inventory_hostname }}"
+            backend: app
+            socket: "{{ haproxy_socket }}"
+            wait: true
+            wait_interval: 1
+            wait_retries: 30
+          delegate_to: "{{ lb }}"
+      rescue:
+        - name: Leave the failed node out of service and stop the rollout
+          ansible.builtin.fail:
+            msg: "{{ inventory_hostname }} stays drained. The other node keeps serving traffic."

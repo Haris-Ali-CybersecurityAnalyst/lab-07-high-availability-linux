@@ -1,0 +1,86 @@
+---
+# First build: application nodes, then the load balancer.
+- name: Configure application nodes
+  hosts: app
+  become: true
+  tasks:
+    - name: Apply the application configuration
+      ansible.builtin.import_tasks: tasks/app.yml
+
+- name: Configure the load balancer
+  hosts: loadbalancer
+  become: true
+  vars:
+    haproxy_backends: >-
+      {%- set items = [] -%}
+      {%- for host in groups['app'] -%}
+      {{- items.append({'name': host, 'address': hostvars[host].ansible_host}) -}}
+      {%- endfor -%}
+      {{ items }}
+  handlers:
+    - name: Reload HAProxy
+      ansible.builtin.systemd_service:
+        name: haproxy
+        state: reloaded
+  tasks:
+    - name: Install HAProxy
+      ansible.builtin.apt:
+        name: haproxy
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create the certificate directory
+      ansible.builtin.file:
+        path: "{{ haproxy_certificate | dirname }}"
+        state: directory
+        owner: root
+        group: haproxy
+        mode: "0750"
+
+    - name: Install the certificate bundle created by scripts/make_ca.sh
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../pki/site.pem"
+        dest: "{{ haproxy_certificate }}"
+        owner: root
+        group: haproxy
+        mode: "0640"
+      notify: Reload HAProxy
+
+    - name: Configure HAProxy and reject an invalid file
+      ansible.builtin.template:
+        src: haproxy.cfg.j2
+        dest: /etc/haproxy/haproxy.cfg
+        owner: root
+        group: root
+        mode: "0644"
+        validate: haproxy -c -f %s
+      notify: Reload HAProxy
+
+    - name: Start HAProxy
+      ansible.builtin.systemd_service:
+        name: haproxy
+        state: started
+        enabled: true
+
+    - name: Allow web traffic
+      community.general.ufw:
+        rule: allow
+        proto: tcp
+        port: "{{ item }}"
+      loop:
+        - "{{ haproxy_http_port | string }}"
+        - "{{ haproxy_https_port | string }}"
+
+    - name: Allow SSH only from the management network
+      community.general.ufw:
+        rule: allow
+        proto: tcp
+        port: "22"
+        from_ip: "{{ admin_cidr }}"
+
+    - name: Deny all other inbound traffic
+      community.general.ufw:
+        state: enabled
+        direction: incoming
+        default: deny

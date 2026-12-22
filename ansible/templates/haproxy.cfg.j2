@@ -1,0 +1,36 @@
+global
+    log stdout format raw local0 info
+    stats socket {{ haproxy_socket }} mode 660 level admin
+    ssl-default-bind-options ssl-min-ver TLSv1.2 no-tls-tickets
+
+defaults
+    mode http
+    log global
+    option httplog
+    option redispatch
+    retries 2
+    timeout connect 2s
+    timeout client 30s
+    timeout server 30s
+    timeout http-request 10s
+
+frontend http_in
+    bind :{{ haproxy_http_port }}
+    http-request redirect scheme https code 301
+
+frontend https_in
+    bind :{{ haproxy_https_port }} ssl crt {{ haproxy_certificate }} alpn h2,http/1.1
+    http-response set-header Strict-Transport-Security "max-age=31536000"
+    http-response set-header X-Content-Type-Options nosniff
+    default_backend app
+
+backend app
+    balance roundrobin
+    option httpchk
+    http-check send meth GET uri /health
+    http-check expect status 200
+    # DOWN after 2 failed checks, UP after 2 good ones, one check per second.
+    default-server check inter 1s fall 2 rise 2
+{% for backend in haproxy_backends %}
+    server {{ backend.name }} {{ backend.address }}:{{ backend.port | default(app_port) }}
+{% endfor %}

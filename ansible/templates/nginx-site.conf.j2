@@ -1,0 +1,19 @@
+server {
+    listen {{ app_port }};
+    server_name _;
+    server_tokens off;
+    root {{ app_root | default('/var/www/ha-lab') }};
+
+    add_header X-Backend {{ backend_name | default(inventory_hostname) }} always;
+    add_header X-Release {{ release_version }} always;
+
+    location = /health {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
