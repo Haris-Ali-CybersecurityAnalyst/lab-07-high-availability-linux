@@ -1,0 +1,26 @@
+LAB 07 - FAILOVER ANALYSIS
+=============================================
+Total requests: 90
+Successful requests: 89
+Failed requests: 1
+Observed success rate: 98.89%
+Mean latency: 6.08 ms
+Maximum latency: 24.55 ms
+
+Backend distribution:
+app-02 56
+app-01 33
+
+Backend state transitions:
+2026-12-05T05:30:45.375Z UP UP
+2026-12-05T05:31:17.915Z DOWN UP
+2026-12-05T05:31:34.796Z DOWN 1/2 UP
+2026-12-05T05:31:36.903Z UP UP
+
+Requests during confirmed APP-01 DOWN state: 16
+Successful outage requests: 16
+Failed outage requests: 0
+
+Outage backend distribution:
+{'app-02': 16}
+=============================================

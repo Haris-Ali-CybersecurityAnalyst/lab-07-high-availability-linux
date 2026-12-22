@@ -1,0 +1,12 @@
+secops | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+app-02 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+app-01 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}

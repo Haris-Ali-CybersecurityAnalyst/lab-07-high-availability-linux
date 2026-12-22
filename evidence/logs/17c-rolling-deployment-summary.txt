@@ -1,0 +1,13 @@
+LAB 07 - ROLLING DEPLOYMENT REPORT
+=================================
+Start: 2026-12-05T06:47:09.748323+00:00
+End: 2026-12-05T06:49:42.718985+00:00
+Total requests: 303
+Successful requests: 303
+Failed requests: 0
+Success rate: 100.00%
+Mean latency: 5.63 ms
+Maximum latency: 30.07 ms
+Backend distribution:
+app-01 145
+app-02 158

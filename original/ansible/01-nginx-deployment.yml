@@ -1,0 +1,119 @@
+---
+- name: Deploy enterprise web hosting backends
+  hosts: application
+  become: true
+  gather_facts: true
+  serial: 1
+
+  vars:
+    release_version: "2.0"
+
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Create application web directory
+      ansible.builtin.file:
+        path: /var/www/lab07
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Deploy application content
+      ansible.builtin.copy:
+        dest: /var/www/lab07/index.html
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head><title>Lab 07 Enterprise Hosting</title></head>
+          <body>
+          <h1>Enterprise Linux Hosting</h1>
+          <p>Backend: {{ inventory_hostname }}</p>
+          <p>Version: {{ release_version }}</p>
+          <p>Status: Operational</p>
+          </body>
+          </html>
+
+    - name: Configure Nginx virtual host
+      ansible.builtin.copy:
+        dest: /etc/nginx/sites-available/lab07
+        owner: root
+        group: root
+        mode: '0644'
+        backup: true
+        content: |
+          server {
+              listen 80 default_server;
+              server_name _;
+              root /var/www/lab07;
+              index index.html;
+              server_tokens off;
+
+              add_header X-Backend "{{ inventory_hostname }}" always;
+              add_header X-Content-Type-Options "nosniff" always;
+
+              location / {
+                  try_files $uri $uri/ =404;
+              }
+
+              location = /health {
+                  default_type text/plain;
+                  access_log off;
+                  return 200 "healthy\n";
+              }
+          }
+      notify: Reload Nginx
+
+    - name: Disable default website
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload Nginx
+
+    - name: Enable enterprise website
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/lab07
+        dest: /etc/nginx/sites-enabled/lab07
+        state: link
+      notify: Reload Nginx
+
+    - name: Validate Nginx configuration
+      ansible.builtin.command: /usr/sbin/nginx -t
+      changed_when: false
+
+    - name: Enable Nginx service
+      ansible.builtin.systemd:
+        name: nginx
+        enabled: true
+        state: started
+
+    - name: Apply pending configuration changes
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verify application health
+      ansible.builtin.uri:
+        url: http://127.0.0.1/health
+        status_code: 200
+        return_content: true
+      register: health
+      until: health.status | default(0) == 200
+      retries: 5
+      delay: 2
+
+    - name: Display backend health
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} HTTP {{ health.status }}"
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: reloaded

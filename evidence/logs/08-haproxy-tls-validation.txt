@@ -1,0 +1,82 @@
+LAB 07 - HAPROXY AND TLS VALIDATION
+2026-12-04T20:54:14+00:00
+===== SOFTWARE VERSION =====
+HAProxy version 3.2.25-0ubuntu0.26.04.2 2026/10/27 - https://haproxy.org/
+Status: long-term supported branch - will stop receiving fixes around Q2 2030.
+Known bugs: http://www.haproxy.org/bugs/bugs-3.2.25.html
+Running on: Linux 7.0.0-44-generic #44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026 x86_64
+===== CONFIGURATION VALIDATION =====
+===== SERVICE STATUS =====
+● haproxy.service - HAProxy Load Balancer
+     Loaded: loaded (/usr/lib/systemd/system/haproxy.service; enabled; preset: enabled)
+     Active: active (running) since Fri 2026-12-04 20:47:29 UTC; 6min ago
+ Invocation: <machine-or-boot-id>
+       Docs: man:haproxy(1)
+             file:/usr/share/doc/haproxy/configuration.txt.gz
+   Main PID: 18375 (haproxy)
+     Status: "Ready."
+      Tasks: 3 (limit: 1439)
+     Memory: 16M (peak: 16.3M)
+        CPU: 469ms
+     CGroup: /system.slice/haproxy.service
+             ├─18375 /usr/sbin/haproxy -Ws -f /etc/haproxy/haproxy.cfg -p /run/haproxy.pid -S /run/haproxy-master.sock
+             └─18382 /usr/sbin/haproxy -Ws -f /etc/haproxy/haproxy.cfg -p /run/haproxy.pid -S /run/haproxy-master.sock
+
+Dec 04 20:50:26 secops haproxy[18382]: 192.0.2.10:41950 [04/Dec/2026:20:50:26.097] https_frontend~ web_backends/app-01 1/0/0/0/1 200 441 - - ---- 1/1/0/0/0 0/0 "GET https://192.0.2.10/ HTTP/2.0"
+Dec 04 20:50:26 secops haproxy[18382]: 192.0.2.10:41966 [04/Dec/2026:20:50:26.115] https_frontend~ web_backends/app-02 0/0/0/1/1 200 441 - - ---- 1/1/0/0/0 0/0 "GET https://192.0.2.10/ HTTP/2.0"
+Dec 04 20:50:26 secops haproxy[18382]: 192.0.2.10:41978 [04/Dec/2026:20:50:26.132] https_frontend~ web_backends/app-01 0/0/0/1/1 200 441 - - ---- 1/1/0/0/0 0/0 "GET https://192.0.2.10/ HTTP/2.0"
+Dec 04 20:50:26 secops haproxy[18382]: 192.0.2.10:41994 [04/Dec/2026:20:50:26.148] https_frontend~ web_backends/app-02 0/0/0/0/0 200 441 - - ---- 1/1/0/0/0 0/0 "GET https://192.0.2.10/ HTTP/2.0"
+Dec 04 20:50:26 secops haproxy[18382]: 192.0.2.10:42004 [04/Dec/2026:20:50:26.162] https_frontend~ web_backends/app-01 1/0/0/1/2 200 441 - - ---- 1/1/0/0/0 0/0 "GET https://192.0.2.10/ HTTP/2.0"
+Dec 04 20:50:26 secops haproxy[18382]: 192.0.2.10:42018 [04/Dec/2026:20:50:26.180] https_frontend~ web_backends/app-02 0/0/0/1/1 200 441 - - ---- 1/1/0/0/0 0/0 "GET https://192.0.2.10/ HTTP/2.0"
+Dec 04 20:50:26 secops haproxy[18382]: 192.0.2.10:42026 [04/Dec/2026:20:50:26.197] https_frontend~ web_backends/app-01 0/0/0/1/1 200 441 - - ---- 1/1/0/0/0 0/0 "GET https://192.0.2.10/ HTTP/2.0"
+Dec 04 20:50:26 secops haproxy[18382]: 192.0.2.10:42038 [04/Dec/2026:20:50:26.212] https_frontend~ web_backends/app-02 1/0/0/0/1 200 441 - - ---- 1/1/0/0/0 0/0 "GET https://192.0.2.10/ HTTP/2.0"
+Dec 04 20:50:26 secops haproxy[18382]: 192.0.2.10:42052 [04/Dec/2026:20:50:26.229] https_frontend~ web_backends/app-01 1/0/0/0/1 200 441 - - ---- 1/1/0/0/0 0/0 "GET https://192.0.2.10/ HTTP/2.0"
+Dec 04 20:50:26 secops haproxy[18382]: 192.0.2.10:42062 [04/Dec/2026:20:50:26.245] https_frontend~ web_backends/app-02 1/0/0/1/2 200 441 - - ---- 1/1/0/0/0 0/0 "GET https://192.0.2.10/ HTTP/2.0"
+===== CERTIFICATE =====
+subject=CN=192.0.2.10
+issuer=CN=Lab07 Internal Root CA
+notBefore=Dec  4 20:45:33 2026 GMT
+notAfter=Mar  4 20:45:33 2027 GMT
+X509v3 Subject Alternative Name: 
+    IP Address:192.0.2.10, DNS:lab07.local
+===== HTTP REDIRECTION =====
+HTTP/1.1 301 Moved Permanently
+content-length: 0
+location: https://192.0.2.10/
+
+===== VERIFIED HTTPS =====
+HTTP/2 200 
+server: nginx
+date: Fri, 04 Dec 2026 20:54:15 GMT
+content-type: text/html
+content-length: 204
+last-modified: Fri, 04 Dec 2026 20:24:04 GMT
+etag: "6b132164-cc"
+x-backend: app-01
+x-content-type-options: nosniff
+accept-ranges: bytes
+
+<!DOCTYPE html>
+<html>
+<head><title>Lab 07 Enterprise Hosting</title></head>
+<body>
+<h1>Enterprise Linux Hosting</h1>
+<p>Backend: app-01</p>
+<p>Version: 1.0</p>
+<p>Status: Operational</p>
+</body>
+</html>
+===== TRAFFIC DISTRIBUTION =====
+     10 app-01
+     10 app-02
+===== FIREWALL =====
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    192.0.2.1               # Authorized Windows Administrator
+80/tcp                     ALLOW IN    192.0.2.1               # Lab07 HTTP
+443/tcp                    ALLOW IN    192.0.2.1               # Lab07 HTTPS

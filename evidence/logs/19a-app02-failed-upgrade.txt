@@ -1,0 +1,9 @@
+
+PLAY [Deploy enterprise web hosting backends] **********************************
+
+TASK [Gathering Facts] *********************************************************
+[ERROR]: Task failed: Failed to connect to the host via ssh: appadmin2@192.0.2.21: Permission denied (publickey).
+fatal: [app-02]: UNREACHABLE! => {"changed": false, "msg": "Task failed: Failed to connect to the host via ssh: appadmin2@192.0.2.21: Permission denied (publickey).", "unreachable": true}
+
+PLAY RECAP *********************************************************************
+app-02                     : ok=0    changed=0    unreachable=1    failed=0    skipped=0    rescued=0    ignored=0   

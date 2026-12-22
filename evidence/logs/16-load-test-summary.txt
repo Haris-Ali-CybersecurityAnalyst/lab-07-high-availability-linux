@@ -1,0 +1,21 @@
+
+LAB 07 - PERFORMANCE REPORT
+=============================================
+Mode: load
+Total requests: 300
+Successful: 300
+Failed: 0
+Duration: 0.77 seconds
+Success rate: 100.00%
+Throughput: 387.57 requests/sec
+Mean latency: 25.18 ms
+P50 latency: 23.76 ms
+P95 latency: 41.45 ms
+P99 latency: 47.97 ms
+Maximum latency: 58.34 ms
+
+Backend distribution:
+{'app-01': 150, 'app-02': 150}
+
+CSV evidence: evidence/15-load-20261205-065936.csv
+=============================================

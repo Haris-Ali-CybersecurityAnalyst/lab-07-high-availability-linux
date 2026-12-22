@@ -1,0 +1,45 @@
+
+PLAY [Deploy enterprise web hosting backends] **********************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [app-01]
+
+TASK [Install Nginx] ***********************************************************
+changed: [app-01]
+
+TASK [Create application web directory] ****************************************
+changed: [app-01]
+
+TASK [Deploy application content] **********************************************
+changed: [app-01]
+
+TASK [Configure Nginx virtual host] ********************************************
+changed: [app-01]
+
+TASK [Disable default website] *************************************************
+changed: [app-01]
+
+TASK [Enable enterprise website] ***********************************************
+changed: [app-01]
+
+TASK [Validate Nginx configuration] ********************************************
+ok: [app-01]
+
+TASK [Enable Nginx service] ****************************************************
+ok: [app-01]
+
+TASK [Apply pending configuration changes] *************************************
+
+RUNNING HANDLER [Reload Nginx] *************************************************
+changed: [app-01]
+
+TASK [Verify application health] ***********************************************
+ok: [app-01]
+
+TASK [Display backend health] **************************************************
+ok: [app-01] => {
+    "msg": "app-01 HTTP 200"
+}
+
+PLAY RECAP *********************************************************************
+app-01                     : ok=12   changed=7    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   

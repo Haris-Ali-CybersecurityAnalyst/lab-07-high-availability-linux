@@ -1,0 +1,79 @@
+LAB 07 - BACKEND APPLICATION VALIDATION
+2026-12-04T20:27:35+00:00
+===== ANSIBLE INVENTORY =====
+@all:
+  |--@ungrouped:
+  |--@management:
+  |  |--secops
+  |--@application:
+  |  |--app-01
+  |  |--app-02
+===== BACKEND 192.0.2.20 =====
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 04 Dec 2026 20:27:35 GMT
+Content-Type: text/html
+Content-Length: 204
+Last-Modified: Fri, 04 Dec 2026 20:24:04 GMT
+Connection: keep-alive
+ETag: "6b132164-cc"
+X-Backend: app-01
+X-Content-Type-Options: nosniff
+Accept-Ranges: bytes
+
+<!DOCTYPE html>
+<html>
+<head><title>Lab 07 Enterprise Hosting</title></head>
+<body>
+<h1>Enterprise Linux Hosting</h1>
+<p>Backend: app-01</p>
+<p>Version: 1.0</p>
+<p>Status: Operational</p>
+</body>
+</html>
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 04 Dec 2026 20:27:35 GMT
+Content-Type: text/plain
+Content-Length: 8
+Connection: keep-alive
+X-Backend: app-01
+X-Content-Type-Options: nosniff
+
+healthy
+
+===== BACKEND 192.0.2.21 =====
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 04 Dec 2026 20:27:35 GMT
+Content-Type: text/html
+Content-Length: 204
+Last-Modified: Fri, 04 Dec 2026 20:26:27 GMT
+Connection: keep-alive
+ETag: "6b1321f3-cc"
+X-Backend: app-02
+X-Content-Type-Options: nosniff
+Accept-Ranges: bytes
+
+<!DOCTYPE html>
+<html>
+<head><title>Lab 07 Enterprise Hosting</title></head>
+<body>
+<h1>Enterprise Linux Hosting</h1>
+<p>Backend: app-02</p>
+<p>Version: 1.0</p>
+<p>Status: Operational</p>
+</body>
+</html>
+
+HTTP/1.1 200 OK
+Server: nginx
+Date: Fri, 04 Dec 2026 20:27:35 GMT
+Content-Type: text/plain
+Content-Length: 8
+Connection: keep-alive
+X-Backend: app-02
+X-Content-Type-Options: nosniff
+
+healthy

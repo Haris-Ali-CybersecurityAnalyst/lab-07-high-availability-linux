@@ -1,0 +1,60 @@
+LAB 07 - INFRASTRUCTURE BASELINE
+2026-12-04T13:39:41+00:00
+  Static hostname: secops
+        Icon name: computer-vm
+          Chassis: vm 🖴
+Chassis Asset Tag: No Asset Tag
+       Machine ID: <machine-or-boot-id>
+          Boot ID: <machine-or-boot-id>
+     AF_VSOCK CID: <removed>
+   Virtualization: vmware
+ Operating System: Ubuntu 26.04.1 LTS
+           Kernel: Linux 7.0.0-44-generic
+     Architecture: x86-64
+  Hardware Vendor: VMware, Inc.
+   Hardware Model: VMware Virtual Platform
+ Hardware Version: None
+ Firmware Version: 6.00
+    Firmware Date: Thu 2020-11-12
+     Firmware Age: 6y 3w 1d
+               total        used        free      shared  buff/cache   available
+Mem:           3.3Gi       659Mi       1.4Gi       1.6Mi       1.5Gi       2.6Gi
+Swap:          3.8Gi          0B       3.8Gi
+Filesystem                         Size  Used Avail Use% Mounted on
+tmpfs                              671M  1.6M  669M   1% /run
+/dev/mapper/ubuntu--vg-ubuntu--lv   19G  7.8G  9.9G  44% /
+tmpfs                              1.7G     0  1.7G   0% /dev/shm
+none                               1.0M     0  1.0M   0% /run/credentials/systemd-journald.service
+tmpfs                              1.7G     0  1.7G   0% /tmp
+none                               1.0M     0  1.0M   0% /run/credentials/systemd-resolved.service
+/dev/sda2                          2.0G  183M  1.7G  11% /boot
+none                               1.0M     0  1.0M   0% /run/credentials/getty@tty1.service
+tmpfs                              336M  8.0K  336M   1% /run/user/1000
+none                               1.0M     0  1.0M   0% /run/credentials/systemd-networkd.service
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens33            UP             192.0.2.10/24 fe80::1/64 
+default via 192.0.2.2 dev ens33 proto static 
+192.0.2.0/24 dev ens33 proto kernel scope link src 192.0.2.10 
+ansible [core 2.20.1]
+  config file = None
+  configured module search path = ['/home/secadmin/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /usr/lib/python3/dist-packages/ansible
+  ansible collection location = /home/secadmin/.ansible/collections:/usr/share/ansible/collections
+  executable location = /usr/bin/ansible
+  python version = 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0] (/usr/bin/python3)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.3 (with libyaml v0.2.5)
+@all:
+  |--@ungrouped:
+  |--@management:
+  |  |--secops
+  |--@application:
+  |  |--app-01
+secops | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+app-01 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
